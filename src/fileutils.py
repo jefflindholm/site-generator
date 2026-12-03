@@ -41,7 +41,7 @@ def read_file(path: str) -> str:
     with open(path, "r") as f:
         return f.read()
     
-def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
+def generate_page(from_path: str, template_path: str, dest_path: str, base_path: str) -> None:
     print(f"Generating page from {from_path} to {dest_path} using template {template_path}")
 
     markdown = read_file(from_path)
@@ -50,19 +50,21 @@ def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
     title = extract_title(markdown)
     html = html.replace("{{ Content }}", markdown_html.to_html())
     html = html.replace("{{ Title }}", title)
+    html = html.replace('href="/', f'href="{base_path}')
+    html = html.replace('src="/', f'src="{base_path}')
     write_file(dest_path, html)
 
-def generate_pages_recursive(content_path: str, template_path: str, dest_path: str) -> None:
+def generate_pages_recursive(content_path: str, template_path: str, dest_path: str, base_path: str) -> None:
     for root, dirs, files in os.walk(content_path):
         for file in files:
             if file.endswith(".md"):
                 from_file = os.path.join(root, file)
                 to_file = os.path.join(dest_path, os.path.relpath(from_file, content_path))
                 to_file = to_file.replace(".md", ".html")
-                generate_page(from_file, template_path, to_file)
+                generate_page(from_file, template_path, to_file, base_path)
         for dir in dirs:
             from_dir = os.path.join(root, dir)
             to_dir = os.path.join(dest_path, os.path.relpath(from_dir, content_path))
             if not os.path.exists(to_dir):
                 os.makedirs(to_dir)
-            generate_pages_recursive(from_dir, template_path, to_dir)
+            generate_pages_recursive(from_dir, template_path, to_dir, base_path)
