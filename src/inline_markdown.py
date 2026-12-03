@@ -100,3 +100,11 @@ def extract_markdown_links(text: str) -> list[tuple[str, str]]:
     pattern = r"(?<!!)\[([^\[\]]*)\]\(([^\(\)]*)\)"
     matches = re.findall(pattern, text)
     return matches
+
+
+def extract_title(text: str) -> str:
+    pattern = r"^#\s(.*)$"
+    match = re.match(pattern, text, re.MULTILINE)
+    if match:
+        return match.group(1)
+    raise ValueError("invalid markdown, title not found")

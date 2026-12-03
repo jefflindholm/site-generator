@@ -7,6 +7,7 @@ from inline_markdown import (
     split_nodes_image,
     split_nodes_link,
     text_to_textnodes,
+    extract_title,
 )
 from textnode import TextNode, TextType
 
@@ -190,6 +191,21 @@ class TestInlineMarkdown(unittest.TestCase):
             ],
             nodes,
         )
+
+    def test_extract_title(self):
+        title = extract_title("# This is a title")
+        self.assertEqual("This is a title", title)
+        title = extract_title("""# Tolkien Fan Club
+
+![JRR Tolkien sitting](/images/tolkien.png)
+
+Here's the deal, **I like Tolkien**.
+""")
+        self.assertEqual("Tolkien Fan Club", title)
+
+    def test_extract_title_invalid(self):
+        with self.assertRaises(ValueError):
+            extract_title("This is not a title")
 
 
 if __name__ == "__main__":
